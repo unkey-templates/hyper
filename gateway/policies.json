@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Require an API key",
+    "enabled": true,
+    "match": [{ "path": { "path": { "prefix": "/v1/" } } }],
+    "keyauth": { "keyspaces": ["ks_REPLACE_ME"] }
+  },
+  {
+    "name": "Limit each API caller",
+    "enabled": true,
+    "match": [{ "path": { "path": { "prefix": "/v1/" } } }],
+    "ratelimit": {
+      "limit": 100,
+      "windowMs": 60000,
+      "identifiers": [{ "authenticatedSubject": {} }]
+    }
+  },
+  {
+    "name": "Check requests against the OpenAPI document",
+    "enabled": true,
+    "match": [{ "path": { "path": { "prefix": "/v1/" } } }],
+    "openapi": {}
+  },
+  {
+    "name": "Limit sign-in attempts",
+    "enabled": true,
+    "match": [{ "path": { "path": { "exact": "/login" } } }, { "method": { "methods": ["POST"] } }],
+    "ratelimit": { "limit": 10, "windowMs": 60000, "identifiers": [{ "remoteIp": {} }] }
+  }
+]

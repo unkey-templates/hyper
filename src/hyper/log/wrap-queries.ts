@@ -1,0 +1,61 @@
+/**
+ * wrapQueries(db, getLog) — a generic helper that records query timing
+ * on any object exposing async methods. Works out-of-the-box with Drizzle,
+ * Prisma, Bun.sql wrappers, and hand-rolled repositories.
+ *
+ * The contract is minimal: every method call is timed, sync or async.
+ * Errors are logged at `error` level.
+ */
+
+import type { LogBuilder } from "./types.ts"
+
+type GetLog = () => LogBuilder | undefined
+
+export function wrapQueries<T extends object>(db: T, getLog: GetLog): T {
+  return new Proxy(db, {
+    get(target, prop) {
+      // Read from the target, since getters may use private fields.
+      const v = Reflect.get(target, prop, target)
+      if (typeof v !== "function") return v
+      return (...args: unknown[]) => {
+        const start = performance.now()
+        const log = getLog()
+        const label = String(prop)
+        try {
+          const result = (v as (...a: unknown[]) => unknown).apply(target, args)
+          if (result && typeof (result as Promise<unknown>).then === "function") {
+            return (result as Promise<unknown>).then(
+              (out) => {
+                log
+                  ?.child("db.query")
+                  .set({ method: label, took_ms: performance.now() - start })
+                  .finish()
+                return out
+              },
+              (err: unknown) => {
+                log
+                  ?.child("db.query")
+                  .set({ method: label, took_ms: performance.now() - start, err: String(err) })
+                  .level("error")
+                  .finish()
+                throw err
+              },
+            )
+          }
+          log
+            ?.child("db.query")
+            .set({ method: label, took_ms: performance.now() - start })
+            .finish()
+          return result
+        } catch (err) {
+          log
+            ?.child("db.query")
+            .set({ method: label, took_ms: performance.now() - start, err: String(err) })
+            .level("error")
+            .finish()
+          throw err
+        }
+      }
+    },
+  })
+}

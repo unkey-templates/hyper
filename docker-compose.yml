@@ -1,0 +1,35 @@
+# For local development only. Unkey builds this app without a Dockerfile.
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hop
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - hop_pg:/var/lib/postgresql/data
+
+  # Optional: `docker compose --profile gateway up -d` puts the Unkey gateway on port 3000.
+  gateway:
+    profiles: ["gateway"]
+    image: ghcr.io/unkeyed/frontline:v1.0.26-rc.1
+    command: ["--config", "/etc/unkey/local.toml"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      UNKEY_ROOT_KEY: ${UNKEY_ROOT_KEY:-}
+      UNKEY_KEYSPACE_ID: ${UNKEY_KEYSPACE_ID:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./gateway:/etc/unkey:ro
+
+volumes:
+  hop_pg:

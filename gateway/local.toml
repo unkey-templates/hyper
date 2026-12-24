@@ -1,0 +1,34 @@
+# The Unkey gateway on your machine, with the same policies as policies.json.
+# https://www.unkey.com/docs/compute/gateway/local-development
+[local-dev]
+http_port = 3000
+root_key = "${UNKEY_ROOT_KEY}"
+
+[[local-dev.routes]]
+hostname = "localhost"
+upstream = "host.docker.internal:8080"
+openapi_spec = "openapi.json"
+
+[[local-dev.routes.policies]]
+id = "require-api-key"
+enabled = true
+match = [{ path = { path = { prefix = "/v1/" } } }]
+keyauth = { key_space_ids = ["${UNKEY_KEYSPACE_ID}"] }
+
+[[local-dev.routes.policies]]
+id = "limit-each-caller"
+enabled = true
+match = [{ path = { path = { prefix = "/v1/" } } }]
+ratelimit = { limit = 100, window_ms = 60000, identifiers = [{ authenticated_subject = {} }] }
+
+[[local-dev.routes.policies]]
+id = "check-openapi"
+enabled = true
+match = [{ path = { path = { prefix = "/v1/" } } }]
+openapi = {}
+
+[[local-dev.routes.policies]]
+id = "limit-sign-in"
+enabled = true
+match = [{ path = { path = { exact = "/login" } } }, { method = { methods = ["POST"] } }]
+ratelimit = { limit = 10, window_ms = 60000, identifiers = [{ remote_ip = {} }] }
