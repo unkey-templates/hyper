@@ -22,7 +22,7 @@ const LINKS = [
   },
   { slug: "careers", url: "https://example.com/careers", title: "Careers page", daily: 9 },
   {
-    slug: "demo",
+    slug: "book-a-demo",
     url: "https://example.com/demo?utm_source=newsletter",
     title: "Book a demo",
     daily: 14,

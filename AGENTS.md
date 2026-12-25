@@ -23,8 +23,9 @@ bun run check
 - **`GET /healthz` stays 200 while the process can serve**, also when the database is down. Unkey restarts instances that fail it.
 - **Do not migrate at startup or in the build.** Deployments cannot change the schema. Edit `src/db/schema.ts`, run `bun run db:generate`, commit `drizzle/`, and have the operator run `bun run db:migrate`.
 - **Keep `prepare: false`** in `src/db/client.ts`. PgBouncer needs it.
+- **`/demo` stays apart from real data.** It never reads the database, a session, or a secret, and its forms never leave the browser. It draws the same components as `/app`, so change those in `src/web/pages` and both follow. Code in `src/demo` and what it imports also runs in the browser: no Bun, Node, Zod, or database imports outside `routes.tsx` and `bundle.ts`.
 - **Keep the OpenAPI document at 3.1**, and don't use lookaheads or backreferences in Zod patterns. The gateway cannot read them. A test checks this.
-- **A new top-level path needs an entry in `RESERVED_SLUGS`** in `src/links/slug.ts`, or a link could hide it. A test checks this.
+- **A new top-level path needs an entry in `RESERVED_SLUGS`** in `src/links/constants.ts`, or a link could hide it. A test checks this.
 - **Don't edit `src/hyper`.** The Hyper CLI manages it. See the README.
 - **Pin exact versions** in `package.json`. There is no Dockerfile. Unkey builds with Railpack.
 

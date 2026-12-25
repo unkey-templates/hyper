@@ -259,6 +259,10 @@ button:hover,
   font-size: 0.8125rem;
 }
 
+.compact {
+  min-height: 34px;
+}
+
 .plain {
   min-height: 0;
   padding: 4px 6px;
@@ -340,6 +344,13 @@ input[aria-invalid] {
 .two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
@@ -604,6 +615,18 @@ input[aria-invalid] {
   padding-left: 16px;
 }
 
+.three .bars {
+  font-size: 0.875rem;
+}
+
+.three .bars .n {
+  width: 48px;
+}
+
+.three .bars .track {
+  width: 24%;
+}
+
 .bars svg {
   display: block;
   width: 100%;
@@ -686,6 +709,47 @@ details[open] > summary {
   padding-top: 12vh;
 }
 
+.try {
+  display: grid;
+  gap: 8px;
+}
+
+.try .button {
+  margin-top: 4px;
+}
+
+/* Demo */
+
+.demo-bar {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  font-size: 0.8125rem;
+}
+
+.demo-bar p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 7px 24px;
+  color: var(--ink-2);
+}
+
+.demo-bar strong {
+  color: var(--accent-text);
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (scripting: none) {
+  button[data-copy] {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .create {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -700,13 +764,15 @@ details[open] > summary {
     margin-top: 0;
   }
 
-  .two {
+  .two,
+  .three {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
   .bar-inner,
+  .demo-bar p,
   main {
     padding-inline: 16px;
   }
@@ -721,7 +787,8 @@ details[open] > summary {
     margin-inline: -10px;
   }
 
-  .who {
+  .who,
+  .bar .compact {
     margin-left: auto;
   }
 

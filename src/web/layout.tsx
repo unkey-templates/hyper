@@ -1,8 +1,16 @@
 import type { ComponentChildren } from "preact";
 import type { User } from "../auth/users.ts";
+import { DEMO_HOME } from "../demo/sample.ts";
 import { asset } from "./assets.ts";
 
-function Document({ title, children }: { title: string; children: ComponentChildren }) {
+interface DocumentProps {
+  title: string;
+  /** Loads the script that runs the demo in the browser. */
+  demo?: boolean;
+  children: ComponentChildren;
+}
+
+function Document({ title, demo = false, children }: DocumentProps) {
   return (
     <html lang="en">
       <head>
@@ -13,15 +21,16 @@ function Document({ title, children }: { title: string; children: ComponentChild
         <link rel="icon" href={asset("favicon.svg")} type="image/svg+xml" />
         <link rel="stylesheet" href={asset("app.css")} />
         <script type="module" src={asset("app.js")} />
+        {demo && <script type="module" src={asset("demo.js")} />}
       </head>
       <body>{children}</body>
     </html>
   );
 }
 
-function Brand() {
+function Brand({ href }: { href: string }) {
   return (
-    <a class="brand" href="/app">
+    <a class="brand" href={href}>
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M4 17a8 8 0 0 1 16 0"
@@ -61,7 +70,7 @@ export function AppPage({ title, user, section, children }: AppPageProps) {
       </a>
       <header class="bar">
         <div class="bar-inner">
-          <Brand />
+          <Brand href="/app" />
           <nav class="nav" aria-label="Main">
             {SECTIONS.map(({ id, href, label }) => (
               <a key={id} href={href} aria-current={id === section ? "page" : undefined}>
@@ -86,12 +95,56 @@ export function AppPage({ title, user, section, children }: AppPageProps) {
   );
 }
 
+interface DemoFrameProps {
+  title: string;
+  /** The clock the sample data counts back from. The browser starts from the same one. */
+  now: Date;
+  children: ComponentChildren;
+}
+
+/** The dashboard around the public demo. It knows no user and reads nothing from the database. */
+export function DemoFrame({ title, now, children }: DemoFrameProps) {
+  return (
+    <Document title={title} demo>
+      <a class="skip" href="#main">
+        Skip to content
+      </a>
+      <aside class="demo-bar" aria-label="About this demo">
+        <p>
+          <strong>Interactive demo</strong>
+          <span>
+            Sample data. Try anything: changes stay in this tab and reset when you reload.
+          </span>
+          <noscript>Turn on JavaScript to create and edit links.</noscript>
+        </p>
+      </aside>
+      <header class="bar">
+        <div class="bar-inner">
+          <Brand href={DEMO_HOME} />
+          <nav class="nav" aria-label="Main">
+            <a href={DEMO_HOME} aria-current="page">
+              Links
+            </a>
+            <a href="/docs">API</a>
+          </nav>
+          <a class="button primary compact" href="/login">
+            Sign in
+          </a>
+        </div>
+      </header>
+      <main id="main" class="stack" tabindex={-1} data-now={now.toISOString()}>
+        {children}
+      </main>
+    </Document>
+  );
+}
+
 /** A narrow page for visitors who are not signed in. */
 export function LonePage({ title, children }: { title: string; children: ComponentChildren }) {
   return (
     <Document title={title}>
       <main class="lone">
-        <Brand />
+        <Brand href="/" />
         {children}
       </main>
     </Document>

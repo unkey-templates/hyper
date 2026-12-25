@@ -1,4 +1,5 @@
 import type { Invite } from "../../auth/invites.ts";
+import { DEMO_HOME } from "../../demo/sample.ts";
 import { Field, Notice } from "../components.tsx";
 import type { FormState } from "../forms.ts";
 import { LonePage } from "../layout.tsx";
@@ -43,7 +44,16 @@ export function LoginPage({ form, next, fresh }: LoginProps) {
         />
         <button class="primary">Sign in</button>
       </form>
-      <p class="muted small">Need an account? Ask an owner of your team for an invite.</p>
+      <section class="card try" aria-labelledby="try-title">
+        <h2 id="try-title">New to Hop?</h2>
+        <p class="muted small">
+          Explore the dashboard with sample links and click stats. No account needed.
+        </p>
+        <a class="button" href={DEMO_HOME}>
+          Try the live demo
+        </a>
+      </section>
+      <p class="muted small">Joining a team? Ask an owner for an invite.</p>
     </LonePage>
   );
 }

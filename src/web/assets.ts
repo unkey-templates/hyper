@@ -1,12 +1,17 @@
 import { Hyper, HyperError, redirect } from "@hyper/core";
 import script from "../client/app.client.js" with { type: "text" };
 import css from "../client/app.css" with { type: "text" };
+import { bundleDemo } from "../demo/bundle.ts" with { type: "macro" };
 import icon from "../client/favicon.svg" with { type: "text" };
+
+// The macro runs while Bun compiles this file, so the build holds the finished script.
+const demo = bundleDemo();
 
 // The files are part of the bundle, so the build is one file and serving them reads no disk.
 const sources = {
   "app.css": { body: css, type: "text/css; charset=utf-8" },
   "app.js": { body: script, type: "text/javascript; charset=utf-8" },
+  "demo.js": { body: demo, type: "text/javascript; charset=utf-8" },
   "favicon.svg": { body: icon, type: "image/svg+xml" },
 } as const;
 

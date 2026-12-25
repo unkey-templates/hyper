@@ -64,10 +64,10 @@ export function Notice({ bad = false, children }: { bad?: boolean; children: Com
   );
 }
 
-/** Hidden until the script runs, because copying needs JavaScript. */
+/** The style sheet hides it when scripts are off, because copying needs JavaScript. */
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   return (
-    <button type="button" class="quiet" data-copy={text} aria-label={`${label} ${text}`} hidden>
+    <button type="button" class="quiet" data-copy={text} aria-label={`${label} ${text}`}>
       {label}
     </button>
   );

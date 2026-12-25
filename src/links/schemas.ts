@@ -1,10 +1,8 @@
 import { z } from "zod";
 import { device } from "../db/schema.ts";
 import { storableText } from "../db/text.ts";
+import { LINK_STATUSES } from "./constants.ts";
 import { slugSchema } from "./slug.ts";
-
-export const LINK_STATUSES = ["active", "expired", "archived"] as const;
-export type LinkStatus = (typeof LINK_STATUSES)[number];
 
 // Normalized, so a URL with other scripts or spaces is still valid in a Location header.
 export const destinationSchema = z

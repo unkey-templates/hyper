@@ -100,7 +100,10 @@ export function DailyChart({ daily }: { daily: LinkStats["daily"] }) {
             ) : null;
           })}
         </svg>
-        <div class="tip" hidden />
+        <div class="tip" hidden>
+          <strong />
+          <span />
+        </div>
       </div>
       <details>
         <summary>Show as a table</summary>
@@ -158,11 +161,13 @@ export function Sparkline({ points }: { points: readonly number[] }) {
 
 interface RankedProps {
   title: string;
+  /** Small print under the bars. */
+  note?: string;
   rows: readonly { readonly label: string; readonly clicks: number }[];
 }
 
 /** Clicks by category, largest first. */
-export function RankedBars({ title, rows }: RankedProps) {
+export function RankedBars({ title, note, rows }: RankedProps) {
   const max = Math.max(1, ...rows.map((row) => row.clicks));
   return (
     <section class="card stack-tight">
@@ -199,6 +204,7 @@ export function RankedBars({ title, rows }: RankedProps) {
           </tbody>
         </table>
       )}
+      {note && <p class="muted small">{note}</p>}
     </section>
   );
 }

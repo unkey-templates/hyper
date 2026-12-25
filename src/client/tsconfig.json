@@ -1,13 +1,11 @@
 {
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": [],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "allowJs": true,
-    "checkJs": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noEmit": true
+    "checkJs": true
   },
-  "include": ["*.js"]
+  "include": ["*.js", "*.tsx", "../assets.d.ts"],
+  "exclude": []
 }

@@ -20,6 +20,7 @@ import {
   type User,
 } from "../auth/users.ts";
 import type { Config } from "../config.ts";
+import { DEMO_HOME } from "../demo/sample.ts";
 import { type Db, isUniqueViolation } from "../db/client.ts";
 import type { ClickRecorder } from "../links/clicks.ts";
 import {
@@ -34,7 +35,8 @@ import {
   SlugTakenError,
   updateLink,
 } from "../links/links.ts";
-import { idParams, LINK_STATUSES, searchSchema } from "../links/schemas.ts";
+import { LINK_STATUSES } from "../links/constants.ts";
+import { idParams, searchSchema } from "../links/schemas.ts";
 import { slugSchema } from "../links/slug.ts";
 import { dailyClicks, linkStats, overview } from "../links/stats.ts";
 import type { Origins } from "../origin.ts";
@@ -51,6 +53,7 @@ import {
   rejectForm,
 } from "./forms.ts";
 import { render, seeOther } from "./html.ts";
+import { AppPage } from "./layout.tsx";
 import { LinkPage, STAT_WINDOWS } from "./pages/link.tsx";
 import { LinksPage, OVERVIEW_DAYS } from "./pages/links.tsx";
 import { AcceptInvitePage, LoginPage, MessagePage } from "./pages/signed-out.tsx";
@@ -232,17 +235,19 @@ function dashboardRoutes({ db, origins }: Services) {
     const ids = list.links.map((link) => link.id);
     const trends = await dailyClicks(db, ids, OVERVIEW_DAYS);
     return render(
-      <LinksPage
-        user={user}
-        origin={origins.of(req)}
-        form={form}
-        totals={totals}
-        links={list.links}
-        trends={trends}
-        filter={filter}
-        nextCursor={list.nextCursor}
-        notice={notice}
-      />,
+      <AppPage title="Links" user={user} section="links">
+        <LinksPage
+          home="/app"
+          origin={origins.of(req)}
+          form={form}
+          totals={totals}
+          links={list.links}
+          trends={trends}
+          filter={filter}
+          nextCursor={list.nextCursor}
+          notice={notice}
+        />
+      </AppPage>,
       status,
     );
   }
@@ -260,7 +265,13 @@ function dashboardRoutes({ db, origins }: Services) {
       creatorName(db, link.createdBy),
     ]);
     const origin = origins.of(req);
-    return render(<LinkPage {...{ user, origin, link, creator, stats, form, notice }} />, status);
+    const qr = `/app/links/${link.id}/qr.svg`;
+    return render(
+      <AppPage title={link.title ?? link.slug} user={user} section="links">
+        <LinkPage home="/app" {...{ origin, link, creator, stats, qr, form, notice }} />
+      </AppPage>,
+      status,
+    );
   }
 
   async function teamPage(
@@ -423,12 +434,15 @@ export function redirectRoutes({ db, clicks, origins }: Services) {
 
 /** Everything that uses the session cookie. */
 export function webRoutes(services: Services) {
-  return new Hyper()
-    .use(sameOrigin)
-    .use(sessionCookie(services.db, services.config))
-    .get("/", page, () => seeOther("/app"))
-    .use("", accountRoutes(services))
-    .use("", dashboardRoutes(services));
+  return (
+    new Hyper()
+      .use(sameOrigin)
+      .use(sessionCookie(services.db, services.config))
+      // Visitors see what Hop does before they are asked to sign in.
+      .get("/", page, ({ ctx }) => seeOther(signedInUserId(ctx) ? "/app" : DEMO_HOME))
+      .use("", accountRoutes(services))
+      .use("", dashboardRoutes(services))
+  );
 }
 
 /** What a browser gets for an error. */

@@ -2,11 +2,14 @@
 
 ![The Hop dashboard: click totals, a form for a new link, and a list of links with their trends](docs/screenshot.png)
 
+**[Try the live demo](https://hyper.unkeytemplates.com/demo)**. It has sample data and needs no account.
+
 Hop turns long URLs into short ones on your own domain and shows your team what gets clicked. It is a complete app you can run as it is, and a starting point for your own [Hyper](https://hyperjs.ai) app on Unkey.
 
 - **Short links** with a slug you pick or a random one, a last day, an archive, and a QR code.
 - **Click stats** for 7, 30, or 90 days: per day, by referrer, and by device. Bots are left out. IP addresses are never stored.
 - **A dashboard for your team** with sign-in and invites. It works on a phone, in dark mode, and without JavaScript.
+- **A public demo** at `/demo`, so visitors can try the dashboard without an account.
 - **An API** at `/v1`, described by an OpenAPI 3.1 document. Unkey checks the API keys, the rate limits, and the requests before they reach the app.
 
 It runs on [Bun](https://bun.com) with Hyper, Drizzle, Postgres, Zod, and Preact for server-rendered pages.
@@ -27,6 +30,8 @@ bun run dev
 ```
 
 Open http://localhost:8080 and sign in as `ada@example.com` with the password `correct horse battery`.
+
+The demo at http://localhost:8080/demo needs no account and no sample data in the database.
 
 The seed only runs on an empty local database. To start without sample data, skip it and create your own account:
 
@@ -134,7 +139,7 @@ This repository has the list ready in [`gateway/policies.json`](gateway/policies
 | OpenAPI Validation | `/v1/`        | Rejects requests that don't match `/openapi.json`   |
 | Rate Limit         | `POST /login` | Allows each IP address 10 sign-in attempts a minute |
 
-Short links, the dashboard, `/healthz`, `/openapi.json`, and `/docs` stay public. The dashboard has its own sign-in, which has nothing to do with API keys.
+Short links, the dashboard, `/demo`, `/healthz`, `/openapi.json`, and `/docs` stay public. The dashboard has its own sign-in, which has nothing to do with API keys.
 
 ### Create a keyspace and a key
 
@@ -327,7 +332,8 @@ src/
   auth/              passwords, sessions, users, and invites for the dashboard
   links/             links, slugs, clicks, and stats, shared by the API and the dashboard
   web/               pages, forms, and charts, rendered on the server
-  client/            the CSS and the small script the pages load
+  demo/              the public demo: sample data and what its forms do
+  client/            the CSS and the scripts the pages load
   db/                the schema, the connection, migrations, and sample data
   hyper/             Hyper's source, which its CLI copies into your project
 test/                tests that run the app against a real Postgres
@@ -339,6 +345,10 @@ test/                tests that run the app against a real Postgres
 bunx @usehyper/cli@1.4.0 diff
 bunx @usehyper/cli@1.4.0 update
 ```
+
+**The demo is the dashboard with made-up data.** `/demo` draws the components in `src/web/pages` in the visitor's browser. Links they create, edit, or delete stay in that tab until they reload. The demo routes get no database and no session, so they cannot show real links, and `/app` still needs an account. The countries on a link page are the one thing only the demo has: Hop does not record them. `/` opens the demo for visitors and the dashboard for signed-in teammates.
+
+For a private team, turn the demo off: remove `demoRoutes()` from `src/app.ts`, send `/` to `/app` in `src/web/routes.tsx`, and take the demo card out of `src/web/pages/signed-out.tsx`.
 
 **The health check tells you about the database but does not depend on it.** `GET /healthz` answers `200` while the process can serve. Unkey restarts instances that fail their check, and a restart does not fix a database. When Postgres is down, you see it in the body:
 

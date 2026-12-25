@@ -6,6 +6,7 @@ import { describeApi } from "./api/openapi.ts";
 import { apiRoutes } from "./api/routes.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db/client.ts";
+import { demoRoutes } from "./demo/routes.tsx";
 import { clickRecorder } from "./links/clicks.ts";
 import { publicOrigins } from "./origin.ts";
 import { assetRoutes } from "./web/assets.ts";
@@ -105,6 +106,7 @@ export function createApp({ config, db, logDrains, closeDatabase }: AppOptions) 
     .get("/docs", { meta: { internal: true } }, docsPage)
     .use("", assetRoutes())
     .use("", new Hyper().use(noStore).use("", api))
+    .use("", demoRoutes())
     .use("", webRoutes(services))
     .use("", redirectRoutes(services));
 }

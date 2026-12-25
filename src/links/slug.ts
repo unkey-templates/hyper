@@ -1,17 +1,6 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-
-/** First path segments the app itself serves. A test checks this list against the real routes. */
-export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
-  "app",
-  "assets",
-  "docs",
-  "healthz",
-  "invite",
-  "login",
-  "logout",
-  "v1",
-]);
+import { RESERVED_SLUGS } from "./constants.ts";
 
 export const slugSchema = z
   .string()

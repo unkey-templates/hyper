@@ -3,7 +3,7 @@ import { and, desc, eq, gt, ilike, isNotNull, isNull, lte, or, sql } from "drizz
 import { z } from "zod";
 import type { Db } from "../db/client.ts";
 import { links, users } from "../db/schema.ts";
-import type { LinkStatus } from "./schemas.ts";
+import type { LinkStatus } from "./constants.ts";
 import { randomSlug } from "./slug.ts";
 
 type Row = typeof links.$inferSelect;

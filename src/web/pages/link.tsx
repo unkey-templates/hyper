@@ -1,11 +1,10 @@
-import type { User } from "../../auth/users.ts";
+import type { ComponentChildren } from "preact";
 import type { Link } from "../../links/links.ts";
 import type { LinkStats } from "../../links/schemas.ts";
 import { DailyChart, RankedBars } from "../charts.tsx";
 import { ConfirmButton, CopyButton, Field, Notice } from "../components.tsx";
 import { formatChange, formatDate, formatNumber, isoDay } from "../format.ts";
 import type { FormState } from "../forms.ts";
-import { AppPage } from "../layout.tsx";
 import { ShortUrl, StatusBadge } from "./links.tsx";
 
 export const STAT_WINDOWS = [7, 30, 90] as const;
@@ -18,23 +17,29 @@ const DEVICE_LABELS: Record<LinkStats["devices"][number]["device"], string> = {
 };
 
 export interface LinkPageProps {
-  user: User;
+  /** The path of the list: `/app`, or `/demo` for the public demo. */
+  home: string;
   origin: string;
   link: Link;
   creator: string;
   stats: LinkStats;
+  /** The address of the QR code image. */
+  qr: string;
   form: FormState;
   notice?: string | undefined;
+  /** One more card beside referrers and devices. */
+  children?: ComponentChildren;
 }
 
-export function LinkPage({ user, origin, link, creator, stats, form, notice }: LinkPageProps) {
-  const path = `/app/links/${link.id}`;
+export function LinkPage(props: LinkPageProps) {
+  const { home, origin, link, creator, stats, qr, form, notice, children } = props;
+  const path = `${home}/links/${link.id}`;
   const shortUrl = `${origin}/${link.slug}`;
   return (
-    <AppPage title={link.title ?? link.slug} user={user} section="links">
+    <>
       <div class="stack-tight">
         <p>
-          <a href="/app">All links</a>
+          <a href={home}>All links</a>
         </p>
         <div class="split">
           <h1 class="row">
@@ -83,7 +88,7 @@ export function LinkPage({ user, origin, link, creator, stats, form, notice }: L
         </dl>
         <DailyChart daily={stats.daily} />
       </section>
-      <div class="two">
+      <div class={children ? "three" : "two"}>
         <RankedBars
           title="Referrers"
           rows={stats.referrers.map(({ referrer, clicks }) => ({
@@ -98,6 +103,7 @@ export function LinkPage({ user, origin, link, creator, stats, form, notice }: L
             clicks,
           }))}
         />
+        {children}
       </div>
 
       <div class="two">
@@ -135,9 +141,9 @@ export function LinkPage({ user, origin, link, creator, stats, form, notice }: L
         </section>
         <section class="card stack-tight" aria-labelledby="share-title">
           <h2 id="share-title">Share</h2>
-          <img class="qr" src={`${path}/qr.svg`} alt={`QR code for ${shortUrl}`} />
+          <img class="qr" src={qr} alt={`QR code for ${shortUrl}`} />
           <p>
-            <a href={`${path}/qr.svg`} download={`${link.slug}.svg`}>
+            <a href={qr} download={`${link.slug}.svg`}>
               Download QR code
             </a>
           </p>
@@ -161,6 +167,6 @@ export function LinkPage({ user, origin, link, creator, stats, form, notice }: L
           </dl>
         </section>
       </div>
-    </AppPage>
+    </>
   );
 }

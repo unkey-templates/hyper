@@ -37,6 +37,8 @@ expect() {
 
 expect 200 /healthz '"database":{"status":"pass"'
 expect 200 /login 'Sign in'
+expect 200 /demo 'Interactive demo'
+expect 303 / ''
 expect 200 /openapi.json '"openapi":"3.1.0"'
 expect 200 /docs 'createApiReference'
 expect 303 /app ''
